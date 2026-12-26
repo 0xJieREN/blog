@@ -160,6 +160,7 @@ FAMILIES = [
         style="normal",
         weight="400 900",
         features=["ccmp", "liga", "mark", "mkmk"],
+        preload_core=False,  # fallback for Geist Mono Highlight
         axes=EXACT_AXES,
         # The upstream file has no copyright or license names. OFL wants them here.
         add_names={

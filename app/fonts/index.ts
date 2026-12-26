@@ -77,7 +77,7 @@ export const geistMonoCore = localFont({
   style: 'normal',
   display: 'swap',
   variable: '--font-geist-mono-core',
-  preload: true,
+  preload: false,
   adjustFontFallback: false,
   declarations: [
     { prop: 'font-family', value: 'GeistMono' },
