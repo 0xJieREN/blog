@@ -9,8 +9,9 @@ export default function Page() {
           我是愚人节，一名关注 <em>AI</em> 和 <em>Finance</em> 的独立开发者。
         </p>
         <p>
-          这里主要记录投资思考、软件开发、AI
-          工具和个人项目，也偶尔写一些生活中的观察。
+          这里主要记录投资思考、<span>软件开发、</span>
+          <span>AI 工具</span>
+          <span>和个人项目，</span>也偶尔写一些<span>生活中的观察。</span>
         </p>
       </section>
 

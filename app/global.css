@@ -198,6 +198,8 @@ samp {
 }
 
 .site-main {
+  /* Contain the intro margin so every transition starts below the header. */
+  display: flow-root;
   min-height: 50vh;
 }
 
@@ -309,6 +311,14 @@ samp {
 
 .intro p + p {
   margin-top: 13px;
+}
+
+.home-page:lang(zh) .intro p + p {
+  text-wrap: balance;
+}
+
+.intro p span {
+  white-space: nowrap;
 }
 
 .intro em {
@@ -867,6 +877,28 @@ samp {
   .article-pager a[data-direction='next'] {
     grid-column: auto;
     text-align: left;
+  }
+}
+
+/* Extend touch targets without moving the text or its neighbours. */
+@media (pointer: coarse), (max-width: 560px) {
+  .identity,
+  .site-nav a,
+  .section-label a {
+    position: relative;
+  }
+
+  .identity::before,
+  .site-nav a::before,
+  .section-label a::before {
+    content: '';
+    position: absolute;
+    inset: -9px;
+  }
+
+  .site-nav a::before {
+    inset: -4px 0;
+    min-width: 44px;
   }
 }
 
