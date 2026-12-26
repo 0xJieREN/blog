@@ -383,15 +383,15 @@ samp {
 
 /* Post list (Paco's writing index): year in the gutter, rows ruled. */
 
-.post-list {
+.post-group ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.post-row {
+.post-group {
   display: grid;
-  grid-template-columns: 96px 1fr;
+  grid-template-columns: 96px minmax(0, 1fr);
 }
 
 .post-year {
@@ -418,7 +418,7 @@ samp {
     border-color 280ms var(--ease);
 }
 
-.post-row:first-child .post-link {
+.post-group:first-child li:first-child .post-link {
   margin-top: 0;
 }
 
@@ -442,11 +442,15 @@ samp {
     opacity: 0.4;
   }
 
+  .post-year:hover + ul .post-link,
   .post-list .post-link:hover {
-    z-index: 1;
-    border-bottom-color: var(--foreground);
     opacity: 1;
     transition-duration: 140ms;
+  }
+
+  .post-link:hover {
+    z-index: 1;
+    border-bottom-color: var(--foreground);
   }
 
   .post-link:hover .post-title {
@@ -865,8 +869,8 @@ samp {
     padding-top: 52px;
   }
 
-  .post-row {
-    grid-template-columns: 56px 1fr;
+  .post-group {
+    grid-template-columns: 56px minmax(0, 1fr);
   }
 
   .article-pager {

@@ -63,31 +63,33 @@ export function BlogPosts() {
     return <EmptyPosts />
   }
 
-  return (
-    <ul className="post-list">
-      {posts.map((post, index) => {
-        let year = post.date.getFullYear()
-        let isFirstOfYear =
-          index === 0 || posts[index - 1].date.getFullYear() !== year
+  let years = new Map<number, typeof posts>()
+  for (let post of posts) {
+    let year = post.date.getFullYear()
+    let group = years.get(year)
+    if (group) group.push(post)
+    else years.set(year, [post])
+  }
 
-        return (
-          <li
-            key={post.slug}
-            className="post-row"
-            data-year-start={isFirstOfYear || undefined}
-          >
-            <span className="post-year" aria-hidden={!isFirstOfYear}>
-              {isFirstOfYear ? year : ''}
-            </span>
-            <Link className="post-link" href={`/blog/${post.slug}`}>
-              <span className="post-title">{post.metadata.title}</span>
-              <time dateTime={post.metadata.publishedAt}>
-                {formatMonthDay(post.date)}
-              </time>
-            </Link>
-          </li>
-        )
-      })}
-    </ul>
+  return (
+    <div className="post-list">
+      {Array.from(years, ([year, entries]) => (
+        <div className="post-group" key={year}>
+          <span className="post-year">{year}</span>
+          <ul>
+            {entries.map((post) => (
+              <li key={post.slug}>
+                <Link className="post-link" href={`/blog/${post.slug}`}>
+                  <span className="post-title">{post.metadata.title}</span>
+                  <time dateTime={post.metadata.publishedAt}>
+                    {formatMonthDay(post.date)}
+                  </time>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
   )
 }
