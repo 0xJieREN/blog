@@ -82,6 +82,8 @@ INTER_NOT_SERVED = "U+2000-2001,U+2003-2008,U+200A,U+2010-2012,U+2015-2017,U+201
 NEWSREADER_NOT_SERVED = "U+2010,U+2021,U+2030,U+2052"
 
 GOOGLE_FONTS = "https://raw.githubusercontent.com/google/fonts"
+# Same source bytes as geist@1.2.2, independent of its Next.js peer dependency.
+GEIST_FONTS = "https://raw.githubusercontent.com/vercel/geist-font/e3b379199951f3ca99222e704b4972145d42903e"
 
 # The site uses wght 400-600 and opsz 14-16, but only this cut keeps the rendering
 # exact. Nothing below 400 is used, and dropping it leaves the rest of the axis
@@ -154,9 +156,9 @@ FAMILIES = [
     Family(
         name="geist-mono",
         css_family="GeistMono",
-        source="node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2",
+        source=f"{GEIST_FONTS}/packages/next/dist/fonts/geist-mono/GeistMono-Variable.woff2",
         sha256="f1cf3ffacae590e08da0a63167cb6a836f623e6189d0a67964afb4f747c32c4c",
-        license="node_modules/geist/LICENSE.TXT",
+        license=f"{GEIST_FONTS}/LICENSE.txt",
         style="normal",
         weight="400 900",
         features=["ccmp", "liga", "mark", "mkmk"],
