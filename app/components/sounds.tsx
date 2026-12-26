@@ -152,6 +152,12 @@ export function Sounds() {
     let row: Element | null = null
     let lastHover = { slide: -Infinity, year: -Infinity }
 
+    // Opening the audio device can stall the first tap. Prepare it when idle,
+    // but leave playback and any required resume() to the usual gestures.
+    const idle = window.requestIdleCallback?.(() => {
+      if (!reduce.matches && !document.hidden) getContext()
+    })
+
     // A gesture can unlock a context suspended by the autoplay policy.
     function onPress() {
       if (!reduce.matches) unlockAudio()
@@ -198,6 +204,7 @@ export function Sounds() {
     document.addEventListener('click', onClick, true)
     document.addEventListener('pointerover', onOver)
     return () => {
+      if (idle !== undefined) window.cancelIdleCallback(idle)
       document.removeEventListener('pointerdown', onPress, true)
       document.removeEventListener('keydown', onPress, true)
       document.removeEventListener('click', onClick, true)
