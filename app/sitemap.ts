@@ -1,7 +1,9 @@
 import { getBlogPosts } from 'app/blog/utils'
 
+const productionDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL
 export const baseUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, '') ||
+  (productionDomain ? `https://${productionDomain}` : 'http://localhost:3000')
 
 export default async function sitemap() {
   let blogs = getBlogPosts().map((post) => ({
