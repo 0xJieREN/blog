@@ -11,6 +11,7 @@
 # next.js
 /.next/
 /out/
+/public/code-font.woff2
 
 # production
 /build

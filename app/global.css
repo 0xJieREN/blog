@@ -7,6 +7,12 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Geist Mono Highlight Cached';
+  src: url('/code-font.woff2') format('woff2');
+  font-display: swap;
+}
+
 /*
  * Quotes, dashes and ellipses are shared by Latin and Chinese, so Inter
  * would draw them narrow inside Chinese text. Route just those code points
@@ -780,6 +786,8 @@ html {
 }
 
 .prose pre {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--code-height, 8lh);
   overflow-x: auto;
   margin: 0 0 var(--prose-line);
   padding: 16px 18px;
@@ -808,6 +816,12 @@ html {
   border-radius: 0;
   background: transparent;
   font-size: inherit;
+}
+
+.prose pre:has(> code[data-cached]),
+.prose code[data-cached] {
+  font-family: 'Geist Mono Highlight Cached', var(--font-mono);
+  transition: none;
 }
 
 .prose img {

@@ -2,6 +2,24 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import React from 'react'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const manifest = join(process.cwd(), 'node_modules/.cache/code-font.json')
+const cachedLines = new Set<string>(
+  existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')) : []
+)
+
+function Code({ children, ...props }) {
+  // Keep code intact. Only use the fast font if every line was verified.
+  const cached = cachedLines.size > 0 && typeof children === 'string' &&
+    children.split('\n').every((line) => !line.trim() || cachedLines.has(line))
+  return (
+    <code {...props} data-cached={cached || undefined}>
+      {children}
+    </code>
+  )
+}
 
 function Table({ data }) {
   let headers = data.headers.map((header, index) => (
@@ -117,9 +135,21 @@ function createHeading(level, getSlug) {
   return Heading
 }
 
+function CodeBlock({ children, style, ...props }) {
+  // Reserve the exact line count while the browser skips offscreen code.
+  const lines = getText(children).replace(/\n$/, '').split('\n').length
+  return (
+    <pre {...props} style={{ '--code-height': `${lines}lh`, ...style }}>
+      {children}
+    </pre>
+  )
+}
+
 let components = {
   Image: RoundedImage,
   a: CustomLink,
+  code: Code,
+  pre: CodeBlock,
   Table,
 }
 

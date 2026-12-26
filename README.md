@@ -28,9 +28,13 @@ pnpm build
 
 ## 字体
 
-代码使用 [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/) 的浅色 Vercel 主题。`app/fonts/geist-mono-highlight/` 保留完整的 WOFF2 和许可文件。浏览器按需加载字体，直接对每行代码着色。请勿裁剪该字体或把代码拆成多个高亮标签。
+代码使用 [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/) 的浅色 Vercel 主题。`app/fonts/geist-mono-highlight/` 保留完整的 WOFF2 和许可文件。请勿裁剪该字体或把代码拆成多个高亮标签。
 
-`scripts/subset-fonts.py` 按站点实际用到的字符、字重和 OpenType 特性裁剪 Inter、Newsreader 和备用字体 Geist Mono。构建时不处理字体。每个字体分成两个文件：
+`pnpm dev` 和 `pnpm build` 会扫描文章中的代码。构建环境有 `uv` 时，`scripts/code-font.py` 使用原字体提前计算每行的高亮，保留所有字形和颜色。只有字形、位置和间距都通过校验的代码才使用缓存。缓存文件由构建生成，无需提交。
+
+如果环境没有 `uv`，或者编辑后出现了未校验的代码，页面会使用完整的原字体。重启开发服务器即可更新缓存。要对比缓存和原字体的渲染效果，请用 `playwright-cli` 打开一篇含代码的文章，然后运行 `playwright-cli run-code --filename=scripts/check-code-font.js`。
+
+`scripts/subset-fonts.py` 按站点实际用到的字符、字重和 OpenType 特性裁剪 Inter、Newsreader 和备用字体 Geist Mono。构建时不会重新裁剪这三款字体。每款字体分成两个文件。
 
 - `*-core.woff2`：ASCII、常用标点和内容里用到的 Latin 字符。只有 Inter 的 core 会预加载。
 - `*-extended.woff2`：其余 Latin-1 和 Latin Extended-A 字符。页面用到其中的字符时，浏览器才通过 `unicode-range` 下载它。
