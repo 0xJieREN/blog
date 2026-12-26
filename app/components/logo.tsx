@@ -1,4 +1,4 @@
-// A fishman running, because 鱼人 sounds like 愚人. The body, scales and stride
+// A walking fishman, because 鱼人 sounds like 愚人. The body, scales and resting pose
 // follow the Fishman runner by Takuto Nakamura (Kyome22) from RunCat's Runner
 // Gallery (Apache-2.0), redrawn as vectors. The red bells on the tail are ours.
 const OUTLINE =
@@ -10,22 +10,83 @@ const SCALES =
 const LEGS =
   'M28.5 16.9C28.2 18 28.1 20 27.7 21.5C27.2 23.5 26.6 24.8 26 26C25.4 27.2 24.4 28.1 23.2 29.2L19 32.6C18.3 33.1 17.8 33.6 17.9 34.1C18 34.6 18.7 35.2 19.3 35.8C20 36 21.3 36 21.6 35.6C21.3 35 20.9 34.7 21 34.2L24.8 32.3C26.8 30.7 28.2 29.2 29 27.6C29.9 26 30.7 24 31.3 22.6C31.6 21.8 31.9 20.8 32.5 20.7C33.1 20.6 33.7 21.2 34.4 22L37 24.6C37.9 25.6 38 26.4 38 27.4L38.1 33C38.1 34 37.9 35 37.9 36L43 36C43.2 35.4 42.6 35 41.6 34.9C41 34.8 40.8 34.4 40.8 33.6L41.1 28.5C41.3 27.4 41.8 26.6 41.8 25.8C41.8 25 41 24.2 40.2 23.4L36.6 18.6C36.2 18 35.9 17.6 35.6 16.8Z'
 
+// One leg, heel strike to heel strike. Matching contours let SVG interpolate
+// the knee, heel and toe independently. The sole stays at y=36 during stance.
+const stride = [
+  'M30 17 Q32 20 35.3 25.5 Q38.4 31 40 35 Q40.5 36.3 41.8 36 L46 35 Q46.2 33.6 44 34 Q42.5 34.2 42.2 33 L39.7 25 Q39.4 24 38.7 23 L34.5 17 Q32 13.9 30 17Z',
+  'M30 17 Q32 20 36.2 25 Q37.6 29 37.5 34 Q37.4 35 37.4 36 L42.7 36 Q43 34.9 41.5 34.6 Q40.3 34.5 40.4 33.1 L40.5 26.5 Q40.6 25.3 39.8 24.3 L34.5 17 Q32 13.9 30 17Z',
+  'M29.8 16.8 Q31 20 34.2 25 Q34.6 29 34 34 Q33.8 35 33.8 36 L39.1 36 Q39.4 34.9 37.9 34.6 Q36.7 34.5 36.9 33.1 L38.5 26.6 Q38.7 25.4 38 24 L34.3 16.8 Q32 13.7 29.8 16.8Z',
+  'M29.6 16.3 Q30 20 31.7 25 Q31 29 30.6 34 Q30.3 35 30.4 36 L35.7 36 Q36 34.9 34.5 34.6 Q33.3 34.4 33.5 33 L36 26 Q36.3 24.9 35.9 23.5 L34.1 16.3 Q32 13.2 29.6 16.3Z',
+  'M29.4 16 Q29 20 29.1 25 Q27.8 30 27 34 Q26.8 35 26.9 36 L32.2 36 Q32.5 34.9 31 34.6 Q29.8 34.4 30.1 33 L33 26 Q33.4 25 33.5 24 L33.9 16 Q32 12.9 29.4 16Z',
+  'M29.3 16.3 Q28.4 20 26.9 25 Q25 29 23.1 33 Q22.5 34.3 23.8 35 L27 36 Q28.5 35.8 27 34.7 Q25.8 34 26.5 32.8 L30.8 26.5 Q31.5 25.5 31.8 24 L33.8 16.3 Q32 13.2 29.3 16.3Z',
+  'M29.3 17 Q28 21 25.1 26 Q22.8 29 19.5 32.6 Q18.6 33.6 19.9 34.6 L22.1 36 Q23.8 36 22.6 34.7 Q21.8 33.9 22.9 33 L28.1 28.6 Q29.2 27.7 30 26 L33.8 17 Q32 13.9 29.3 17Z',
+  'M29.4 17 Q29.6 21 28.8 25.6 Q25 27 19.4 28.5 Q18 28.9 18.6 30.4 L20.2 34.1 Q21.4 34.2 21.1 32.6 Q20.9 31.2 22.2 31 L31.2 29.2 Q33 28.9 33.2 27 L33.9 17 Q32 13.9 29.4 17Z',
+  'M29.8 16.8 Q31 21 33.1 25 Q28 25.6 22.8 26.6 Q21.5 26.9 21.9 28.4 L23 32.5 Q24.2 32.7 24.2 31 Q24.1 29.5 25.4 29.5 L35.6 29 Q38.4 28.8 37.8 26 L34.3 16.8 Q32 13.7 29.8 16.8Z',
+  'M30 16.3 Q32 20 35.6 23.7 Q32.2 25.2 27.7 27.5 Q26.4 28.2 27 29.5 L29.3 33 Q30.7 33 30 31.5 Q29.5 30.2 30.7 29.8 L39.1 26.7 Q41.3 26 40.1 23.9 L34.5 16.3 Q32 13.2 30 16.3Z',
+  'M30 16 Q32.8 20 37.3 23.7 Q35.2 27 33.3 30.9 Q32.8 32 34.2 32.5 L38.3 33.9 Q39.3 33.2 37.7 32.1 Q36.4 31.4 37.1 30.3 L41.2 25.5 Q42.5 24 41 22.5 L34.5 16 Q32 12.9 30 16Z',
+  'M30 16.3 Q33 20 37.6 24.2 Q37.8 28 38.9 32.7 Q39.1 34.2 40.4 34 L44.5 33.5 Q44.9 32.3 43.1 32.3 Q41.7 32.3 41.8 31 L42 24.4 Q42.1 23.1 41 22 L34.5 16.3 Q32 13.2 30 16.3Z',
+]
+const gait = [...stride, stride[0]].join(';')
+const step = 0.48
+// Ease in and out at the top and bottom of each step.
+const rocking = {
+  attributeName: 'transform',
+  dur: `${step}s`,
+  repeatCount: 'indefinite',
+  calcMode: 'spline',
+  keyTimes: '0;.5;1',
+  keySplines: '.37 0 .63 1;.37 0 .63 1',
+}
+
 export function Logo() {
   return (
-    <svg className="logo" viewBox="-.5 0 62 36.2" aria-hidden="true">
-      <clipPath id="fishman-body">
-        <path d={OUTLINE} />
-      </clipPath>
-      <g fill="currentColor">
-        <g clipPath="url(#fishman-body)">
-          <path fillRule="evenodd" d={HEAD} />
-          <path d={SCALES} />
+    <svg className="logo" viewBox="-.5 0 62 36.2" aria-hidden="true" fill="currentColor">
+      <defs>
+        <clipPath id="fishman-body">
+          <path d={OUTLINE} />
+        </clipPath>
+        <g id="fishman">
+          <g clipPath="url(#fishman-body)">
+            <path fillRule="evenodd" d={HEAD} />
+            <path d={SCALES} />
+          </g>
+          <g fill="#e5462f">
+            <circle cx="1.5" cy="4.5" r="1.35" />
+            <circle cx="1.8" cy="14.3" r="1.35" />
+          </g>
         </g>
+      </defs>
+      <g className="fish-rest">
+        <use href="#fishman" />
         <path d={LEGS} />
       </g>
-      <g fill="#e5462f">
-        <circle cx="1.5" cy="4.5" r="1.35" />
-        <circle cx="1.8" cy="14.3" r="1.35" />
+      <g className="fish-walk">
+        {[0, -step].map((offset, leg) => (
+          <path key={offset} d={stride[leg * (stride.length / 2)]}>
+            <animate
+              attributeName="d"
+              values={gait}
+              begin={`${offset}s`}
+              dur={`${step * 2}s`}
+              repeatCount="indefinite"
+            />
+          </path>
+        ))}
+        <g>
+          <animateTransform
+            {...rocking}
+            type="translate"
+            begin={`-${step / 3}s`}
+            values="0 -.95;0 .35;0 -.95"
+          />
+          <use href="#fishman">
+            <animateTransform
+              {...rocking}
+              type="rotate"
+              values="2 32 16;-3 32 16;2 32 16"
+            />
+          </use>
+        </g>
       </g>
     </svg>
   )

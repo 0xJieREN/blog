@@ -234,6 +234,10 @@ samp {
   translate: 0 -0.08em;
 }
 
+.fish-rest {
+  display: none;
+}
+
 .site-nav {
   display: flex;
   margin-right: -8px;
@@ -907,6 +911,14 @@ samp {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .fish-walk {
+    display: none;
+  }
+
+  .fish-rest {
+    display: inline;
+  }
+
   html {
     scroll-behavior: auto;
   }
