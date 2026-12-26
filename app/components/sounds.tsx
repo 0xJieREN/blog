@@ -11,18 +11,18 @@ import { useEffect } from 'react'
  *   higher, because it marks a place instead of leaving the page.
  * - slide: the mouse moving onto another row of a post list. A 5ms breath of
  *   high noise, barely there, because a sweep can fire it many times.
- * Everything is short and bright, so the bus lowpass sits at 12kHz and only
- * trims harshness. Pitch shifts by up to 3% so repeats do not sound
- * mechanical. Sounds follow prefers-reduced-motion, the closest system signal
- * for "keep it calm".
+ * - year: a muted knock for a group of posts. A little of the slide's
+ *   texture sits over a lower, longer resonance.
+ * Pitch shifts by up to 3% so repeats do not sound mechanical.
+ * Sounds follow prefers-reduced-motion, the closest system signal for
+ * "keep it calm".
  */
 
-type Kind = 'tap' | 'tick' | 'slide'
+type Kind = 'tap' | 'tick' | 'slide' | 'year'
 
-// Rows that play `slide` when the mouse moves onto them.
-const LIST_ROWS = '.featured-link, .post-link'
-// A fast sweep crosses a row every few ms; closer slides blur into a buzz.
-const SLIDE_GAP_MS = 45
+const HOVER_TARGETS = '.featured-link, .post-link, .post-year'
+// Throttle each sound separately so a slide never masks entry into a year.
+const HOVER_GAP_MS = 45
 // Picked at 140% of the audition page's level, which had a 0.8 bus gain.
 const VOLUME = 1.12
 
@@ -33,10 +33,19 @@ let noise: AudioBuffer | null = null
 function getContext() {
   if (!context) {
     if (typeof AudioContext === 'undefined') return null
-    context = new AudioContext({ latencyHint: 'interactive' })
+    try {
+      context = new AudioContext({ latencyHint: 'interactive' })
+    } catch {
+      return null
+    }
   }
-  if (context.state === 'suspended') context.resume()
   return context
+}
+
+function unlockAudio() {
+  const ctx = getContext()
+  if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => {})
+  return ctx
 }
 
 function getBus(ctx: AudioContext) {
@@ -121,6 +130,10 @@ function play(ctx: AudioContext, kind: Kind) {
   } else if (kind === 'tick') {
     hiss(ctx, 'bandpass', 4200 * pitch, 2, { peak: 0.045, duration: 0.005 })
     tone(ctx, 2100 * pitch, { peak: 0.01, duration: 0.006 })
+  } else if (kind === 'year') {
+    hiss(ctx, 'bandpass', 3200 * pitch, 1.5, { peak: 0.012, duration: 0.006 })
+    hiss(ctx, 'bandpass', 950 * pitch, 1, { peak: 0.026, duration: 0.014 })
+    tone(ctx, 420 * pitch, { peak: 0.007, duration: 0.024 })
   } else {
     hiss(ctx, 'highpass', 7000 * pitch, 0.7, { peak: 0.022, duration: 0.005 })
   }
@@ -137,13 +150,11 @@ export function Sounds() {
   useEffect(() => {
     let reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
     let row: Element | null = null
-    let lastSlide = 0
+    let lastHover = { slide: -Infinity, year: -Infinity }
 
-    // Browsers only let audio start after a press or key, never a hover, so
-    // the first press anywhere wakes the context. Until then hovers are
-    // silent.
+    // A gesture can unlock a context suspended by the autoplay policy.
     function onPress() {
-      if (!reduce.matches) getContext()
+      if (!reduce.matches) unlockAudio()
     }
 
     // Capture phase, so the sound starts before Next's <Link> handles the
@@ -151,10 +162,11 @@ export function Sounds() {
     function onClick(event: MouseEvent) {
       if (reduce.matches || event.button !== 0) return
       let kind = classifyClick(event.target)
-      let ctx = kind && getContext()
+      if (!kind) return
+      let ctx = unlockAudio()
       if (!ctx) return
       try {
-        play(ctx, kind!)
+        play(ctx, kind)
       } catch {
         // Sound is decoration; never let it break navigation.
       }
@@ -165,15 +177,19 @@ export function Sounds() {
     function onOver(event: PointerEvent) {
       if (event.pointerType !== 'mouse') return
       let next =
-        event.target instanceof Element ? event.target.closest(LIST_ROWS) : null
+        event.target instanceof Element ? event.target.closest(HOVER_TARGETS) : null
       if (next === row) return
       row = next
-      if (!next || reduce.matches || context?.state !== 'running') return
+      if (!next || reduce.matches) return
+      // Try on first hover, but never queue blocked sounds for the first click.
+      const ctx = getContext()
+      if (ctx?.state !== 'running') return
+      const kind = next.matches('.post-year') ? 'year' : 'slide'
       let now = performance.now()
-      if (now - lastSlide < SLIDE_GAP_MS) return
-      lastSlide = now
+      if (now - lastHover[kind] < HOVER_GAP_MS) return
+      lastHover[kind] = now
       try {
-        play(context, 'slide')
+        play(ctx, kind)
       } catch {}
     }
 
