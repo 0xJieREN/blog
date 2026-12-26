@@ -87,6 +87,8 @@
 
   --line-height: 26px;
   --gutter: max(24px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --header-top: 78px;
+  --nav-height: 36px;
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -159,31 +161,58 @@ samp {
   background: var(--selection);
 }
 
-/*
- * Page change (Shu Ding): the old page blurs out, then the new one comes
- * into focus. app/layout.tsx names the page content `page`; the header stays.
- * With reduced motion, the browser's default short crossfade applies.
- */
+/* Keep the header and incoming links live under the fading snapshot. */
+html {
+  view-transition-name: none;
+}
+
+::view-transition {
+  pointer-events: none;
+  /* This layer has zero intrinsic size. Clip scrolled text below the header
+     in viewport coordinates, not percentages of the layer. */
+  --top: calc(var(--header-top) + var(--nav-height));
+  clip-path: polygon(0 var(--top), 100vw var(--top), 100vw 100vh, 0 100vh);
+}
+
+::view-transition-group(*) {
+  animation: none;
+}
 
 @media not (prefers-reduced-motion: reduce) {
-  ::view-transition-old(page) {
-    animation: page-out 240ms cubic-bezier(0.6, 0, 0.8, 1) both;
+  ::view-transition-old(*) {
+    animation: page-out 180ms ease-out both;
   }
 
-  ::view-transition-new(page) {
-    animation: page-in 360ms var(--ease-out) 120ms both;
+  .site-main {
+    transition:
+      opacity 400ms var(--ease-out) 80ms,
+      filter 400ms var(--ease-out) 80ms;
+  }
+
+  @starting-style {
+    :root:active-view-transition .site-main {
+      opacity: 0;
+      filter: blur(4px);
+    }
+  }
+
+  /* Apple WebKit can spend several frames shaping the highlighting font.
+     Keep the regular Geist Mono metrics until the page has faded in. */
+  @supports (font: -apple-system-body) {
+    .prose :is(pre, code) {
+      transition: font-family 0s 480ms allow-discrete;
+    }
+
+    @starting-style {
+      :root:active-view-transition .prose :is(pre, code) {
+        font-family: var(--font-geist-mono);
+      }
+    }
   }
 }
 
 @keyframes page-out {
   to {
-    opacity: 0;
-    filter: blur(4px);
-  }
-}
-
-@keyframes page-in {
-  from {
     opacity: 0;
     filter: blur(4px);
   }
@@ -208,7 +237,7 @@ samp {
 
 .site-header {
   display: flex;
-  padding: 78px 0 0;
+  padding: var(--header-top) 0 0;
   align-items: center;
   justify-content: space-between;
 }
@@ -247,7 +276,7 @@ samp {
 
 .site-nav a {
   display: inline-flex;
-  min-height: 36px;
+  min-height: var(--nav-height);
   padding: 0 8px;
   align-items: center;
   color: var(--tertiary);
@@ -856,8 +885,8 @@ samp {
 /* Small screens */
 
 @media (max-width: 560px) {
-  .site-header {
-    padding-top: 52px;
+  :root {
+    --header-top: 52px;
   }
 
   .intro {
