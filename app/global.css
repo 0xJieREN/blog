@@ -201,6 +201,7 @@ samp {
   /* Contain the intro margin so every transition starts below the header. */
   display: flow-root;
   min-height: 50vh;
+  overflow-wrap: anywhere;
 }
 
 /* Header */
@@ -342,10 +343,10 @@ samp {
   font-weight: 400;
 }
 
-/* Keep linked words whole: a link split across lines reads as two. */
+/* Keep short labels together, but let a long URL wrap inside the column. */
 .intro a,
 .text a {
-  white-space: nowrap;
+  word-break: keep-all;
 }
 
 .section {
@@ -875,6 +876,21 @@ samp {
 
   .post-group {
     grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  /* WebKit can shorten every line of a short paragraph to balance its last line. */
+  .article-header h1,
+  .prose :is(h1, h2, h3, h4, p, li) {
+    text-wrap: wrap;
+  }
+
+  .prose :is(p, li) {
+    text-align: justify;
+  }
+
+  /* Let a displayed URL fill the line without stretching the preceding words. */
+  .prose a[data-url] {
+    line-break: anywhere;
   }
 
   .article-pager {
